@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>親愛的老婆，生日快樂！❤️</title>
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --primary-hover: #ff758f;
+            --background: #fff0f3;
+            --card-bg: #ffffff;
+            --text: #4a4a4a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--background);
+            font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* 頂部倒數計時器容器 */
+        .countdown-container {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(5px);
+            padding: 12px 25px;
+            border-radius: 50px;
+            box-shadow: 0 8px 20px rgba(255, 77, 109, 0.15);
+            margin-bottom: 25px;
+            z-index: 20;
+            text-align: center;
+            border: 2px solid #fff;
+        }
+
+        .countdown-title {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .countdown-time {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* 背景畫布 */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* 3D 卡片容器 */
+        .card-container {
+            width: 350px;
+            height: 500px;
+            perspective: 1200px;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        /* 卡片主體 */
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.2);
+            border-radius: 20px;
+        }
+
+        /* 翻開卡片狀態 */
+        .card.open {
+            transform: rotateY(-180deg);
+        }
+
+        /* 正背面共通樣式 */
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 8px solid #fff;
+        }
+
+        /* 卡片正面 */
+        .card-front {
+            background: linear-gradient(135deg, #ff758f, #ff4d6d);
+            color: white;
+            z-index: 2;
+        }
+
+        /* 鎖定狀態下的提示樣式 */
+        .card-container.locked .click-hint {
+            background: rgba(0, 0, 0, 0.15) !important;
+            animation: none !important;
+        }
+
+        .cake-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .card-front h1 {
+            font-size: 28px;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .click-hint {
+            font-size: 14px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin-top: 30px;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* 卡片背面 */
+        .card-back {
+            background: var(--card-bg);
+            color: var(--text);
+            transform: rotateY(180deg);
+            justify-content: space-between;
+            text-align: left;
+        }
+
+        .letter-title {
+            color: var(--primary);
+            font-size: 22px;
+            font-weight: bold;
+            width: 100%;
+            border-bottom: 2px dashed #ffe5ec;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .letter-content {
+            font-size: 16px;
+            line-height: 1.8;
+            letter-spacing: 0.5px;
+            flex-grow: 1;
+            overflow-y: auto;
+            color: #555;
+        }
+
+        .letter-footer {
+            width: 100%;
+            text-align: right;
+            font-size: 14px;
+            color: #888;
+            margin-top: 15px;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        /* 兌換券按鈕 */
+        .coupon-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .coupon-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        /* 動畫效果 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頂部倒數計時器 -->
+    <div class="countdown-container">
+        <div class="countdown-title" id="timerTitle">距離生日倒數</div>
+        <div class="countdown-time" id="timerDisplay">計算中...</div>
+    </div>
+
+    <!-- 背景動態畫布 -->
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- 3D 翻頁卡片 -->
+    <div class="card-container locked" id="cardContainer" onclick="toggleCard()">
+        <div class="card" id="myCard">
+            
+            <!-- 卡片正面 -->
+            <div class="card-front">
+                <div class="cake-icon" id="frontIcon">🔒</div>
+                <h1>Happy Birthday</h1>
+                <h2>給我最親愛的老婆</h2>
+                <div class="click-hint" id="hintText">時間還沒到喔! 卡片鎖定中 ⏳</div>
+            </div>
+
+            <!-- 卡片背面 -->
+            <div class="card-back" onclick="event.stopPropagation();">
+                <div class="letter-title">Dear 老婆 💕</div>
+                
+                <div class="letter-content">
+                    <p>生日快樂！謝謝妳一直以來的包容與照顧，因為有妳，我很幸福，我們都很幸福。</p>
+                    <p style="margin-top: 10px;">未來的日子裡，無論是晴天還是雨天，我都想牽著妳的手一起走下去。祝妳生日快樂喔！</p>
+                    
+                    <!-- 互動兌換券功能 -->
+                    <button class="coupon-btn" onclick="claimCoupon()">🎁 點擊領取老公專屬兌換券</button>
+                </div>
+
+                <div class="letter-footer">
+                    愛妳的吉<br>
+                    <span id="currentDate"></span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 使用 ISO 日期格式解析字串（修正跨瀏覽器卡死問題）
+        const targetDate = new Date("2026-08-11T00:00:00").getTime();
+        let isLocked = true;
+
+        // 1. 倒數計時核心邏輯
+        const timerInterval = setInterval(function() {
+            const now = new Date().getTime();
+            const difference = targetDate - now;
+
+            if (difference <= 0) {
+                clearInterval(timerInterval);
+                isLocked = false;
+                document.getElementById('timerTitle').style.display = 'none';
+                document.getElementById('timerDisplay').innerText = "🎉 老婆生日快樂！卡片已解鎖 🎉";
+                document.getElementById('cardContainer').classList.remove('locked');
+                document.getElementById('frontIcon').innerText = "🎂";
+                document.getElementById('hintText').innerText = "點擊把卡片打開 ✨";
+                return;
+            }
+
+            const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+            const d = days > 0 ? `${days}天 ` : "";
+            const h = hours < 10 ? "0" + hours : hours;
+            const m = minutes < 10 ? "0" + minutes : minutes;
+            const s = seconds < 10 ? "0" + seconds : seconds;
+
+            document.getElementById('timerDisplay').innerText = `${d}${h}時 ${m}分 ${s}秒`;
+        }, 1000);
+
+        // 2. 卡片翻轉邏輯
+        function toggleCard() {
+            if (isLocked) {
+                alert("🔒 時間還沒到喔！這是給妳的生日驚喜，請等到 8/11 00:00 再來拆開它吧 💕");
+                return;
+            }
+            document.getElementById('myCard').classList.toggle('open');
+        }
+
+        // 3. 兌換券點擊彈窗
+        function claimCoupon() {
+            const prizes = [
+                "✨ 恭喜獲得【耍廢一天券】！今天只要負責耍廢，其他事情全包在我身上！",
+                "🍕 恭喜獲得【深夜限定鹹酥雞/宵夜券】！想吃什麼隨點隨到！",
+                "💆 恭喜獲得【全身舒壓按摩30分鐘券】！頂級老公牌親自服務！"
+            ];
+            const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
+            alert(randomPrize);
+        }
+
+        // 4. 自動帶入今日日期
+        const today = new Date();
+        document.getElementById('currentDate').innerText = `${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日`;
+
+        // 5. 背景圖案飄落動畫 (大尺寸 + 速度加快版)
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const items = [];
+        const pool = ['GIRL_PIG_HEAD', '🐥', '⭐', '✨'];
+
+        class FloatingItem {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 200;
+                this.type = pool[Math.floor(Math.random() * pool.length)];
+                
+                if (this.type === 'GIRL_PIG_HEAD' || this.type === '🐥') {
+                    this.size = Math.random() * 15 + 45; 
+                    this.speed = Math.random() * 2.0 + 0.8; 
+                } else {
+                    this.size = Math.random() * 10 + 25; 
+                    this.speed = Math.random() * 2.6 + 1.2; 
+                }
+                
+                this.opacity = Math.random() * 0.3 + 0.4; 
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.03; 
+                this.swingSpeed = Math.random() * 0.025;            
+                this.swingRange = Math.random() * 2 + 1;
+                this.time = Math.random() * 100;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                const currentX = this.x + Math.sin(this.time) * this.swingRange * 10;
+                ctx.translate(currentX, this.y);
+                ctx.rotate(this.rotation);
+
+                if (this.type === 'GIRL_PIG_HEAD') {
+                    ctx.font = `${this.size}px "Apple Color Emoji", "Segoe UI Emoji", Arial`;
+                    ctx.fillText('🐷', 0, 0);
+                    
+                    ctx.font = `${this.size * 0.55}px "Apple Color Emoji", "Segoe UI Emoji", Arial`;
+                    ctx.fillText('🎀', this.size * 0.3, -this.size * 0.3);
+                } else {
+                    ctx.font = `${this.size}px "Apple Color Emoji", "Segoe UI Emoji", Arial`;
+                    ctx.fillText(this.type, 0, 0);
+                }
+
+                ctx.restore();
+            }
+
+            update() {
+                this.y -= this.speed;
+                this.rotation += this.rotationSpeed;
+                this.time += this.swingSpeed;
+
+                if (this.y < -this.size * 2) {
+                    this.y = canvas.height + this.size * 2;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+        }
+
+        for (let i = 0; i < 30; i++) {
+            items.push(new FloatingItem());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            items.forEach(item => {
+                item.update();
+                item.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
+
